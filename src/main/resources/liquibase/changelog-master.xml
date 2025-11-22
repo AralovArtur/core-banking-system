@@ -1,0 +1,75 @@
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.31.xsd">
+
+  <!-- Account table -->
+  <changeSet id="1" author="artur">
+    <createTable tableName="account">
+      <column name="id" type="UUID">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="customer_id" type="UUID"/>
+      <column name="country" type="VARCHAR(2)"/>
+    </createTable>
+  </changeSet>
+
+  <!-- Balance table -->
+  <changeSet id="2" author="artur">
+    <createTable tableName="balance">
+      <column name="id" type="UUID">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="account_id" type="UUID">
+        <constraints nullable="false" foreignKeyName="fk_balance_account" references="account(id)"/>
+      </column>
+      <column name="currency" type="VARCHAR(3)"/>
+      <column name="available_amount" type="NUMERIC(18,2)" defaultValueNumeric="0"/>
+    </createTable>
+  </changeSet>
+
+  <!-- Transaction table -->
+  <changeSet id="3" author="artur">
+    <createTable tableName="transaction">
+      <column name="id" type="UUID">
+        <constraints primaryKey="true" nullable="false"/>
+      </column>
+      <column name="account_id" type="UUID">
+        <constraints nullable="false" foreignKeyName="fk_transaction_account" references="account(id)"/>
+      </column>
+      <column name="amount" type="NUMERIC(18,2)"/>
+      <column name="currency" type="VARCHAR(3)"/>
+      <column name="direction" type="VARCHAR(3)"/>
+      <column name="description" type="TEXT"/>
+      <column name="balance_after" type="NUMERIC(18,2)"/>
+      <column name="created_at" type="TIMESTAMP WITH TIME ZONE"/>
+    </createTable>
+  </changeSet>
+
+  <!-- Check constraints implemented with SQL -->
+  <changeSet id="4" author="artur">
+    <sql>
+      ALTER TABLE transaction
+        ADD CONSTRAINT chk_transaction_direction
+          CHECK (direction IN ('IN','OUT'));
+    </sql>
+  </changeSet>
+
+  <changeSet id="5" author="artur">
+    <sql>
+      ALTER TABLE balance
+        ADD CONSTRAINT chk_balance_currency
+          CHECK (currency IN ('EUR','USD','GBP','SEK'));
+    </sql>
+  </changeSet>
+
+  <changeSet id="6" author="artur">
+    <sql>
+      ALTER TABLE account
+        ADD CONSTRAINT chk_account_country
+          CHECK (country IN ('SE','US','GB','DK'));
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>
